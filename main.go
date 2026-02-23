@@ -1,5 +1,3 @@
-//рабочая
-
 package main
 
 import (
@@ -29,10 +27,9 @@ type NetInfo struct {
 func main() {
 	sysHostname, _ := os.Hostname()
 
-	fmt.Println("=== Мой компьютер ===")
+	fmt.Println("Мой компьютер:")
 	localIPs := make(map[string]Device)
 
-	// Собираем все локальные IP с их MAC и интерфейсом
 	ifaces, _ := net.Interfaces()
 	for _, i := range ifaces {
 		if i.Flags&net.FlagUp == 0 || i.Flags&net.FlagLoopback != 0 || len(i.HardwareAddr) == 0 {
@@ -65,9 +62,8 @@ func main() {
 		}
 	}
 
-	fmt.Println("\n=== Устройства в сети ===")
+	fmt.Println("\nУстройства в сети:")
 
-	// Собираем все IP для сканирования
 	var allIPs []string
 	for _, n := range getNetworks() {
 		for _, ip := range hosts(n.Net) {
@@ -81,7 +77,6 @@ func main() {
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, workers)
 
-	// Запускаем воркеры для проверки адресов
 	for _, entry := range allIPs {
 		wg.Add(1)
 		sem <- struct{}{}
@@ -106,13 +101,11 @@ func main() {
 		}(entry)
 	}
 
-	// Закрываем канал, когда все горутины отработают
 	go func() {
 		wg.Wait()
 		close(results)
 	}()
 
-	// Выводим результаты по мере их поступления
 	for d := range results {
 		fmt.Printf("%-22s %-20s %s\n", d.IP, d.MAC, d.Name)
 	}
@@ -142,13 +135,12 @@ func isAlive(ip string) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 
-	// macOS/Linux: один ping-пакет
 	cmd := exec.CommandContext(ctx, "ping", "-c", "1", ip)
 	return cmd.Run() == nil
 }
 
 func getMAC(ip string) string {
-	// macOS/Linux: arp -n <ip>
+
 	cmd := exec.Command("arp", "-n", ip)
 	out, err := cmd.Output()
 	if err != nil {
@@ -178,8 +170,8 @@ func hosts(n *net.IPNet) []string {
 	for ip = inc(ip); n.Contains(ip); ip = inc(ip) {
 		ips = append(ips, ip.String())
 	}
-	if len(ips) > 2 {
-		return ips[1 : len(ips)-1]
+	if len(ips) > 1 {
+		return ips[0 : len(ips)-1]
 	}
 	return ips
 }
