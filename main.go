@@ -45,6 +45,7 @@ func main() {
 			ip := ipnet.IP.String()
 
 			name := getHostname(ip)
+
 			if name == "Unknown" {
 				name = sysHostname
 			}
